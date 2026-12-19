@@ -7,13 +7,12 @@
   ******************************************************************************
   * @attention
   *
-  * <h2><center>&copy; Copyright (c) 2021 STMicroelectronics.
-  * All rights reserved.</center></h2>
+  * Copyright (c) 2026 STMicroelectronics.
+  * All rights reserved.
   *
-  * This software component is licensed by ST under Ultimate Liberty license
-  * SLA0044, the "License"; You may not use this file except in compliance with
-  * the License. You may obtain a copy of the License at:
-  *                             www.st.com/SLA0044
+  * This software is licensed under terms that can be found in the LICENSE file
+  * in the root directory of this software component.
+  * If no LICENSE file comes with this software, it is provided AS-IS.
   *
   ******************************************************************************
   */
@@ -23,10 +22,10 @@
 
 #include "usb_host.h"
 #include "usbh_core.h"
-#include "usbh_msc.h"
+#include "usbh_hid.h"
 
 /* USER CODE BEGIN Includes */
-#include "../../filesystem/filesystem.h"
+
 /* USER CODE END Includes */
 
 /* USER CODE BEGIN PV */
@@ -77,7 +76,7 @@ void MX_USB_HOST_Init(void)
   {
     Error_Handler();
   }
-  if (USBH_RegisterClass(&hUsbHostHS, USBH_MSC_CLASS) != USBH_OK)
+  if (USBH_RegisterClass(&hUsbHostHS, USBH_HID_CLASS) != USBH_OK)
   {
     Error_Handler();
   }
@@ -111,12 +110,10 @@ static void USBH_UserProcess  (USBH_HandleTypeDef *phost, uint8_t id)
 
   case HOST_USER_DISCONNECTION:
   Appli_state = APPLICATION_DISCONNECT;
-  filesystem_on_disconnect();
   break;
 
   case HOST_USER_CLASS_ACTIVE:
   Appli_state = APPLICATION_READY;
-  filesystem_on_connect();
   break;
 
   case HOST_USER_CONNECTION:
@@ -137,4 +134,3 @@ static void USBH_UserProcess  (USBH_HandleTypeDef *phost, uint8_t id)
   * @}
   */
 
-/************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
