@@ -53,5 +53,10 @@ dkms.conf
 
 Debug/
 Release/
+Core/Src/Backup/
+Core/Inc/Backup/
+STM32439IEVAL_DOOM.launch
 
-STM32DISCOVERY_DOOM.launch
+# backup files from emacs
+*~
+
