@@ -44,6 +44,10 @@ extern "C" {
 #if !defined(USING_STM324X9I_EVAL_BSP)
 #define USING_STM324X9I_EVAL_BSP	1  /* flag that we're using the BSP */
 #endif /* !defined(USING_STM324X9I_EVAL_BSP) */
+#define USING_MB1063				1
+#define	LTDC_L0_FRAMEBUFFER_ADDR	0xC0000000
+#define LTDC_L1_FRAMEBUFFER_ADDR	0xC1800000
+
 /* USER CODE END EC */
 
 /* Exported macro ------------------------------------------------------------*/

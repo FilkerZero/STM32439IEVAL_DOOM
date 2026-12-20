@@ -35,6 +35,7 @@ int DG_GetKey(int* pressed, unsigned char* key)
 	switch(evt.key)
 	{
 	case VJ_SCREEN_TOP_LEFT:
+	case VJ_WAKE_BUTTON:
 	{
 		*key = KEY_ESCAPE;
 		break;
@@ -54,7 +55,7 @@ int DG_GetKey(int* pressed, unsigned char* key)
 		*key = KEYP_PLUS;
 		break;
 	}
-	case VJ_PUSH_BUTTON:
+	case VJ_JOY_SEL:
 	{
 		if(menuactive)
 		{
@@ -68,26 +69,31 @@ int DG_GetKey(int* pressed, unsigned char* key)
 		break;
 	}
 	case VJ_SCREEN_UP:
+	case VJ_JOY_UP:
 	{
 		*key = KEY_UPARROW;
 		break;
 	}
 	case VJ_SCREEN_DOWN:
+	case VJ_JOY_DOWN:
 	{
 		*key = KEY_DOWNARROW;
 		break;
 	}
 	case VJ_SCREEN_LEFT:
+	case VJ_JOY_LEFT:
 	{
 		*key = KEY_LEFTARROW;
 
 		break;
 	}
 	case VJ_SCREEN_RIGHT:
+	case VJ_JOY_RIGHT:
 	{
 		*key = KEY_RIGHTARROW;
 		break;
 	}
+	case VJ_PUSH_BUTTON:
 	case VJ_SCREEN_CENTER:
 	{
 		if(menuactive)
@@ -106,7 +112,7 @@ int DG_GetKey(int* pressed, unsigned char* key)
 	}
 	}
 
-	*pressed = evt.event_type == VJ_PRESSED;
+	*pressed = (evt.event_type == VJ_PRESSED);
 
 	return 1;
 }

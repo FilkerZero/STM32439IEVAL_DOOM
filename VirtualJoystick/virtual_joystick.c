@@ -3,11 +3,15 @@
  *
  *  Created on: 15.11.2021.
  *      Author: Branislav
+ *  Reworked for 640x480 display on MB1063 by Daniel Glasser, 2026-12-19
  */
 
 #include "virtual_joystick.h"
-#include "../../Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery.h"
-#include "../../Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery_ts.h"
+//#include "../../Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery.h"
+//#include "../../Drivers/BSP/STM32F429I-Discovery/stm32f429i_discovery_ts.h"
+#include "stm324x9i_eval.h"
+#include "stm324x9i_eval_ts.h"
+
 #include "../Display/display.h"
 #include <stdbool.h>
 #include <stdlib.h>
@@ -26,6 +30,7 @@ typedef struct
 	uint16_t right;
 } constraint;
 
+/* The MB1063 on the STM324x9I-EVAL kit has a 640x480 LCD display with dual-touch. */
 static events event_buffer[VJ_KEY_COUNT];
 
 const constraint constraints[] = {
@@ -33,70 +38,72 @@ const constraint constraints[] = {
 		[VJ_SCREEN_TOP_LEFT] = {
 			.left   = 0,
 			.top    = 0,
-			.right  = 50,
-			.bottom = 65,
+			.right  = 100, // 50,
+			.bottom = 130, // 65,
 		},
 
 		[VJ_SCREEN_TOP_RIGHT] = {
-			.left   = 270,
+			.left   = 540, //270,
 			.top    = 0,
-			.right  = 320,
-			.bottom = 65,
+			.right  = 640, //320,
+			.bottom = 130  //65,
 		},
 
 		[VJ_SCREEN_BOTTOM_LEFT] = {
 			.left   = 0,
-			.top    = 170,
-			.right  = 50,
-			.bottom = 240,
+			.top    = 340, // 170,
+			.right  = 100, // 50,
+			.bottom = 640  // 240,
 		},
 
 		[VJ_SCREEN_BOTOM_RIGHT] = {
-			.left   = 265,
-			.top    = 170,
-			.right  = 320,
-			.bottom = 240,
+			.left   = 530, // 265,
+			.top    = 340, // 170,
+			.right  = 640, // 320,
+			.bottom = 480  // 240,
 		},
 
 		[VJ_SCREEN_LEFT] = {
-			.top    = 45,
-			.bottom = 195,
+			.top    = 90,  // 45,
+			.bottom = 390, // 195,
 			.left   = 0,
-			.right  = 75
+			.right  = 150   // 75
 		},
 
 		[VJ_SCREEN_RIGHT] = {
-			.top    = 45,
-			.bottom = 195,
-			.left   = 245,
-			.right  = 320
+			.top    = 90,  // 45,
+			.bottom = 390, // 195,
+			.left   = 490, // 245,
+			.right  = 640  // 320
 		},
 
 		[VJ_SCREEN_UP] = {
 			.top    = 0,
 			.left   = 0,
-			.bottom = 65,
-			.right  = 320
+			.bottom = 130, // 65,
+			.right  = 640, // 320
 		},
 
 		[VJ_SCREEN_DOWN] = {
-			.top    = 175,
-			.bottom = 240,
+			.top    = 350, // 175,
+			.bottom = 480, // 240,
 			.left   = 0,
-			.right  = 320
+			.right  = 640  // 320
 		},
 
 		[VJ_SCREEN_CENTER] = {
-			.top    = 45,
-			.bottom = 195,
-			.left   = 45,
-			.right  = 275
+			.top    = 90,  // 45,
+			.bottom = 390, // 195,
+			.left   = 90,  // 45,
+			.right  = 550  // 275
 		},
 };
 
 void virtual_joystick_init(void)
 {
 	BSP_PB_Init(BUTTON_KEY, BUTTON_MODE_GPIO);
+	BSP_PB_Init(BUTTON_WAKEUP, BUTTON_MODE_GPIO);
+	BSP_JOY_Init(JOY_MODE_GPIO);
 	BSP_TS_Init(display_get_width(), display_get_height());
 }
 
@@ -172,12 +179,88 @@ static inline void check_pb(void)
 	set_state(VJ_PUSH_BUTTON, pb ? VJ_PRESSED : VJ_RELEASED);
 }
 
+static inline void check_wake(void)
+{
+	uint32_t wake;
+
+	wake = BSP_PB_GetState(BUTTON_WAKEUP);
+
+	set_state(VJ_WAKE_BUTTON, wake ? VJ_PRESSED : VJ_RELEASED);
+}
+
+static bJOYState_TypeDefool prev_joybutton_state = JOY_NONE;
+
+static inline void check_joystick(void)
+{
+	JOYState_TypeDef joybutton;
+
+	joybutton = BSP_JOY_GetState();
+	if (joybutton != prev_joybutton_state)
+	{
+		switch (prev_joybutton_state)
+		{
+		case JOY_NONE:
+			break;
+		case JOY_SEL:
+			set_state(VJ_JOY_SEL, VJ_RELEASED);
+			break;
+		case JOY_DOWN:
+			set_state(VJ_JOY_DOWN, VJ_RELEASED);
+			break;
+		case JOY_LEFT:
+			set_state(VJ_JOY_LEFT, VJ_RELEASED);
+			break;
+		case JOY_RIGHT:
+			set_state(VJ_JOY_RIGHT, VJ_RELEASED);
+			break;
+		case JOY_UP:
+			set_state(VJ_JOY_UP, VJ_RELEASED);
+			break;
+		default:
+			break;
+		}
+		if (joybutton != JOY_NONE)
+		{
+			switch (joybutton)
+			{
+			case JOY_SEL:
+				set_state(VJ_JOY_SEL, VJ_PRESSED);
+				break;
+			case JOY_DOWN:
+				set_state(VJ_JOY_DOWN, VJ_PRESSED);
+				break;
+			case JOY_LEFT:
+				set_state(VJ_JOY_LEFT, VJ_PRESSED);
+				break;
+			case JOY_RIGHT:
+				set_state(VJ_JOY_RIGHT, VJ_PRESSED);
+				break;
+			case JOY_UP:
+				set_state(VJ_JOY_UP, VJ_PRESSED);
+				break;
+			default:
+				break;
+			}
+		}
+		prev_joybutton_state = joybutton;
+	}
+
+}
+
 void virtual_joystick_loop(void)
 {
 	check_ts();
 	check_pb();
+	check_wake();
+	check_joystick();
 }
 
+/* Currently, this particular polling has a problem in that it is
+ * rather limited (no rollover).  I plan to change this to post events to
+ * a queue in the background and then attach it to i_input.c rahter than
+ * "DG_GetKey()". This will switch the GPIO modes to interrupt and use
+ * a timer to initiate the i2c transfers for the screen and the joy buttons.
+ */
 virtual_joystick_event virtual_joystick_get_event(void)
 {
 	virtual_joystick_event evt = {};

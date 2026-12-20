@@ -11,7 +11,13 @@
 typedef enum
 {
 	VJ_KEY_NONE,
-	VJ_PUSH_BUTTON,
+	VJ_PUSH_BUTTON,		// Tamper/Key
+	VJ_WAKE_BUTTON,		// Wake up
+	VJ_JOY_SEL,		    // Joystick pressed
+	VJ_JOY_DOWN,		// Joystick down
+	VJ_JOY_LEFT,		// Joystick left
+	VJ_JOY_RIGHT,		// Joystick right
+	VJ_JOY_UP,			// Joystick up
 	VJ_SCREEN_TOP_LEFT,
 	VJ_SCREEN_TOP_RIGHT,
 	VJ_SCREEN_BOTTOM_LEFT,

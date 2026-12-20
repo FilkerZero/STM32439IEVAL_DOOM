@@ -8,7 +8,7 @@
 #include "filesystem.h"
 #include <stdbool.h>
 #include <stdio.h>
-#include "usb_host.h"
+// #include "usb_host.h"
 #include "fatfs.h"
 #include "main.h"
 
@@ -26,9 +26,15 @@ void filesystem_init(void)
 
 void filesystem_on_connect(void)
 {
-	FRESULT fr = f_mount(&fat_handle, "", 0);
+	FRESULT fr;
 
-	if(fr != FR_OK)
+	do
+	{
+		fr = f_mount(&fat_handle, "", 0);
+	} while (fr == FR_NOT_READY);
+
+
+	if (fr != FR_OK)
 	{
 		Error_Handler();
 	}
@@ -40,10 +46,11 @@ void filesystem_on_connect(void)
 
 void filesystem_on_disconnect(void)
 {
-	Error_Handler();
+	is_connected = false;
+	// Error_Handler();
 }
 
 void filesystem_loop(void)
 {
-	MX_USB_HOST_Process();
+	// MX_USB_HOST_Process();
 }
